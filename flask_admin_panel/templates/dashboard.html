@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+</head>
+<body class="dashboard-body">
+    <aside class="sidebar glass-panel">
+        <div class="sidebar-header">
+            <div class="logo">
+                <div class="logo-icon"><i class="ri-dashboard-fill"></i></div>
+                <span>Admissions</span>
+            </div>
+        </div>
+        <ul class="nav-links">
+            <li class="active">
+                <a href="{{ url_for('dashboard') }}"><i class="ri-layout-grid-fill"></i> Dashboard</a>
+            </li>
+            {% if role == 'admin' %}
+            <li>
+                <a href="/settings"><i class="ri-settings-4-fill"></i> Settings</a>
+            </li>
+            {% endif %}
+        </ul>
+        <div class="sidebar-footer">
+            <div class="user-info">
+                <div class="user-avatar"><i class="ri-user-fill"></i></div>
+                <div class="user-details">
+                    <span class="user-name">{{ user }}</span>
+                    <span class="user-role">{{ role | capitalize }}</span>
+                </div>
+            </div>
+            <a href="/logout" class="logout-btn"><i class="ri-logout-box-r-line"></i></a>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <h2>Forms overview</h2>
+            <div class="topbar-actions">
+                <button type="button" class="btn-secondary" disabled title="Coming soon"><i class="ri-download-2-line"></i> Export CSV</button>
+            </div>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                        <div class="flash-message {{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <section class="content-section">
+            <nav class="form-filter-bar glass-panel" aria-label="Form type">
+                <a href="{{ url_for('dashboard', form='enquiry') }}" class="form-filter-pill {% if form_filter == 'enquiry' %}active{% endif %}">
+                    <i class="ri-questionnaire-line"></i> Enquiry
+                </a>
+                <a href="{{ url_for('dashboard', form='admission') }}" class="form-filter-pill {% if form_filter == 'admission' %}active{% endif %}">
+                    <i class="ri-user-add-line"></i> Admission
+                </a>
+                <a href="{{ url_for('dashboard', form='registration') }}" class="form-filter-pill {% if form_filter == 'registration' %}active{% endif %}">
+                    <i class="ri-file-list-3-line"></i> Registration
+                </a>
+            </nav>
+
+            <div class="stats-grid">
+                {% if form_filter == 'enquiry' %}
+                <div class="stat-card glass-panel">
+                    <div class="stat-icon purple"><i class="ri-survey-line"></i></div>
+                    <div class="stat-details">
+                        <h3>Total enquiries</h3>
+                        <p class="stat-value">{{ enquiry_total }}</p>
+                    </div>
+                </div>
+                {% elif form_filter == 'admission' %}
+                <div class="stat-card glass-panel">
+                    <div class="stat-icon purple"><i class="ri-user-add-line"></i></div>
+                    <div class="stat-details">
+                        <h3>Admissions</h3>
+                        <p class="stat-value">0</p>
+                    </div>
+                </div>
+                {% else %}
+                <div class="stat-card glass-panel">
+                    <div class="stat-icon purple"><i class="ri-file-list-3-line"></i></div>
+                    <div class="stat-details">
+                        <h3>Registrations</h3>
+                        <p class="stat-value">0</p>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="table-container glass-panel">
+                <div class="table-header">
+                    <h3>
+                        {% if form_filter == 'enquiry' %}Enquiry submissions
+                        {% elif form_filter == 'admission' %}Admission submissions
+                        {% else %}Registration submissions{% endif %}
+                    </h3>
+                    {% if form_filter == 'enquiry' %}
+                    <div class="search-box">
+                        <i class="ri-search-line"></i>
+                        <input type="text" id="enquirySearch" placeholder="Search this table..." autocomplete="off" aria-label="Filter enquiry rows">
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="table-responsive">
+                    {% if form_filter == 'enquiry' %}
+                    <table class="data-table" id="enquiryTable">
+                        <thead>
+                            <tr>
+                                <th>Token</th>
+                                <th>Date</th>
+                                <th>Student name</th>
+                                <th>Mobile</th>
+                                <th>PCM %</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for enq in enquiries %}
+                            <tr class="clickable-row" data-href="{{ url_for('enquiry_detail', enquiry_id=enq.id) }}" tabindex="0" role="link">
+                                <td><span class="badge">{{ enq.token_number }}</span></td>
+                                <td>{{ enq.enquiry_date if enq.enquiry_date else 'N/A' }}</td>
+                                <td class="font-medium">{{ enq.student_name }}</td>
+                                <td>{{ enq.student_mobile }}</td>
+                                <td>{% if enq.pcm_percentage is not none %}{{ enq.pcm_percentage }}%{% else %}-{% endif %}</td>
+                                <td>
+                                    <a href="{{ url_for('enquiry_detail', enquiry_id=enq.id) }}" class="action-btn view-btn" title="View details" onclick="event.stopPropagation();"><i class="ri-eye-line"></i></a>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="6" class="empty-state">No enquiries found.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    {% elif form_filter == 'admission' %}
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Application ID</th>
+                                <th>Date</th>
+                                <th>Student</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td colspan="5" class="empty-state">Admission form data is not connected yet. This table will list submissions when the admission flow is ready.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    {% else %}
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Reg. ID</th>
+                                <th>Date</th>
+                                <th>Student</th>
+                                <th>Course</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td colspan="5" class="empty-state">Registration form data is not connected yet. This table will list submissions when the registration flow is ready.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    {% endif %}
+                </div>
+            </div>
+        </section>
+    </main>
+    {% if form_filter == 'enquiry' %}
+    <script>
+(function () {
+    var input = document.getElementById('enquirySearch');
+    var table = document.getElementById('enquiryTable');
+    if (!input || !table) return;
+    var rows = table.querySelectorAll('tbody tr.clickable-row');
+    input.addEventListener('input', function () {
+        var q = (input.value || '').toLowerCase().trim();
+        rows.forEach(function (tr) {
+            var text = tr.textContent.toLowerCase();
+            tr.style.display = q === '' || text.indexOf(q) !== -1 ? '' : 'none';
+        });
+    });
+    table.querySelectorAll('tr.clickable-row').forEach(function (tr) {
+        var href = tr.getAttribute('data-href');
+        if (!href) return;
+        tr.addEventListener('click', function (e) {
+            if (e.target.closest('a')) return;
+            window.location.href = href;
+        });
+        tr.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                window.location.href = href;
+            }
+        });
+    });
+})();
+    </script>
+    {% endif %}
+</body>
+</html>

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enquiry #{{ enquiry.id }} — Admin</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+</head>
+<body class="dashboard-body">
+    <aside class="sidebar glass-panel">
+        <div class="sidebar-header">
+            <div class="logo">
+                <div class="logo-icon"><i class="ri-dashboard-fill"></i></div>
+                <span>Admissions</span>
+            </div>
+        </div>
+        <ul class="nav-links">
+            <li class="active">
+                <a href="{{ url_for('dashboard', form='enquiry') }}"><i class="ri-layout-grid-fill"></i> Dashboard</a>
+            </li>
+            {% if role == 'admin' %}
+            <li>
+                <a href="/settings"><i class="ri-settings-4-fill"></i> Settings</a>
+            </li>
+            {% endif %}
+        </ul>
+        <div class="sidebar-footer">
+            <div class="user-info">
+                <div class="user-avatar"><i class="ri-user-fill"></i></div>
+                <div class="user-details">
+                    <span class="user-name">{{ user }}</span>
+                    <span class="user-role">{{ role | capitalize }}</span>
+                </div>
+            </div>
+            <a href="/logout" class="logout-btn"><i class="ri-logout-box-r-line"></i></a>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar detail-topbar">
+            <div>
+                <a href="{{ url_for('dashboard', form='enquiry') }}" class="back-link"><i class="ri-arrow-left-line"></i> Back to Enquiries</a>
+                <h2>Enquiry details</h2>
+                <p class="detail-subtitle">Token <span class="badge">{{ enquiry.token_number or '—' }}</span></p>
+            </div>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                        <div class="flash-message {{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <section class="content-section detail-section">
+            <div class="detail-grid">
+                <div class="detail-card glass-panel">
+                    <h3 class="detail-card-title"><i class="ri-user-3-line"></i> Student &amp; family</h3>
+                    <dl class="detail-dl">
+                        <div><dt>Student name</dt><dd>{{ enquiry.student_name or '—' }}</dd></div>
+                        <div><dt>Father name</dt><dd>{{ enquiry.father_name or '—' }}</dd></div>
+                        <div><dt>Mother name</dt><dd>{{ enquiry.mother_name or '—' }}</dd></div>
+                        <div><dt>Enquiry date</dt><dd>{{ enquiry.enquiry_date or '—' }}</dd></div>
+                    </dl>
+                </div>
+                <div class="detail-card glass-panel">
+                    <h3 class="detail-card-title"><i class="ri-phone-line"></i> Contact</h3>
+                    <dl class="detail-dl">
+                        <div><dt>Student email</dt><dd>{{ enquiry.student_email or '—' }}</dd></div>
+                        <div><dt>Student mobile</dt><dd>{{ enquiry.student_mobile or '—' }}</dd></div>
+                        <div><dt>Father mobile</dt><dd>{{ enquiry.father_mobile or '—' }}</dd></div>
+                        <div><dt>Mother mobile</dt><dd>{{ enquiry.mother_mobile or '—' }}</dd></div>
+                        <div class="detail-dl-full"><dt>Address</dt><dd>{{ enquiry.address or '—' }}</dd></div>
+                        <div><dt>Reference</dt><dd>{{ enquiry.reference or '—' }}</dd></div>
+                    </dl>
+                </div>
+                <div class="detail-card glass-panel">
+                    <h3 class="detail-card-title"><i class="ri-book-line"></i> Education</h3>
+                    <dl class="detail-dl">
+                        <div><dt>Qualification</dt><dd>{{ enquiry.education_qualification or '—' }}</dd></div>
+                        <div><dt>Board</dt><dd>{{ enquiry.education_board or '—' }}</dd></div>
+                        <div><dt>Diploma %</dt><dd>{% if enquiry.diploma_percentage is not none %}{{ enquiry.diploma_percentage }}%{% else %}—{% endif %}</dd></div>
+                        <div><dt>DCET rank</dt><dd>{{ enquiry.dcet_rank or '—' }}</dd></div>
+                    </dl>
+                </div>
+                <div class="detail-card glass-panel">
+                    <h3 class="detail-card-title"><i class="ri-bar-chart-box-line"></i> Marks &amp; ranks</h3>
+                    <dl class="detail-dl detail-dl-cols">
+                        <div><dt>Physics</dt><dd>{% if enquiry.physics_marks is not none %}{{ enquiry.physics_marks }}{% else %}—{% endif %}</dd></div>
+                        <div><dt>Chemistry</dt><dd>{% if enquiry.chemistry_marks is not none %}{{ enquiry.chemistry_marks }}{% else %}—{% endif %}</dd></div>
+                        <div><dt>Mathematics</dt><dd>{% if enquiry.mathematics_marks is not none %}{{ enquiry.mathematics_marks }}{% else %}—{% endif %}</dd></div>
+                        <div><dt>CS</dt><dd>{% if enquiry.cs_marks is not none %}{{ enquiry.cs_marks }}{% else %}—{% endif %}</dd></div>
+                        <div><dt>Biology</dt><dd>{% if enquiry.bio_marks is not none %}{{ enquiry.bio_marks }}{% else %}—{% endif %}</dd></div>
+                        <div><dt>ECE</dt><dd>{% if enquiry.ece_marks is not none %}{{ enquiry.ece_marks }}{% else %}—{% endif %}</dd></div>
+                        <div><dt>Total %</dt><dd>{% if enquiry.total_percentage is not none %}{{ enquiry.total_percentage }}%{% else %}—{% endif %}</dd></div>
+                        <div><dt>PCM %</dt><dd>{% if enquiry.pcm_percentage is not none %}{{ enquiry.pcm_percentage }}%{% else %}—{% endif %}</dd></div>
+                        <div><dt>JEE rank</dt><dd>{{ enquiry.jee_rank or '—' }}</dd></div>
+                        <div><dt>COMEDK</dt><dd>{{ enquiry.comedk_rank or '—' }}</dd></div>
+                        <div><dt>CET</dt><dd>{{ enquiry.cet_rank or '—' }}</dd></div>
+                    </dl>
+                </div>
+                <div class="detail-card glass-panel detail-card-wide">
+                    <h3 class="detail-card-title"><i class="ri-list-check-2"></i> Course preferences</h3>
+                    {% if course_preferences %}
+                    <ul class="pref-list">
+                        {% for p in course_preferences %}
+                        <li><i class="ri-checkbox-circle-fill"></i> {{ p }}</li>
+                        {% endfor %}
+                    </ul>
+                    {% else %}
+                    <p class="detail-empty">No preferences recorded.</p>
+                    {% endif %}
+                </div>
+                <div class="detail-card glass-panel">
+                    <h3 class="detail-card-title"><i class="ri-time-line"></i> Record</h3>
+                    <dl class="detail-dl">
+                        <div><dt>Record ID</dt><dd>{{ enquiry.id }}</dd></div>
+                        <div><dt>Created at</dt><dd>{{ enquiry.created_at or '—' }}</dd></div>
+                    </dl>
+                </div>
+            </div>
+        </section>
+    </main>
+</body>
+</html>
